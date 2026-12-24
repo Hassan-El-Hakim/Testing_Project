@@ -1,7 +1,7 @@
 # Mutation Testing: `deposit()` and `withdraw()`
 
 - Code under test: `src/Classes/Account.java`
-- Test suite: `src/Testing_Classes/Mutation_Testing.java` (JUnit 5, 11 tests)
+- Test suite: `src/Testing_Classes/Mutation_Testing.java` (JUnit 5, 12 tests)
 - Mutants: `mutants/M1` to `mutants/M8`, each with one changed line
 
 ## Task 1: Test cases
@@ -21,6 +21,7 @@ Every account starts with a balance of 100.
 | TC09 | Closed | withdraw(50) | false | 100 | false | 100 | Pass |
 | TC10 | Verified | withdraw(0) | false | 100 | false | 100 | Pass |
 | TC11 | Verified | withdraw(-50) | false | 100 | false | 100 | Pass |
+| TC12 | Verified | withdraw(100.01) | false | 100 | false | 100 | Pass |
 
 ## Task 2: Mutants
 
@@ -37,7 +38,7 @@ Every account starts with a balance of 100.
 
 ## Task 3: Kill results
 
-The suite passes 11/11 on the original code.
+The suite passes 12/12 on the original code.
 
 | Mutant | Test input | Original result | Mutant result | Failing tests | Outcome |
 |---|---|---|---|---|---|
@@ -66,7 +67,7 @@ This score covers these 8 mutants only; it does not prove the code has no defect
 
 ## Repeating a mutant run
 
-1. Run `MutationTest` on the original code; all 11 tests pass.
+1. Run `MutationTest` on the original code; all 12 tests pass.
 2. Replace the contents of `src/Classes/Account.java` with `mutants/M1/Account.java`.
 3. Run `MutationTest` again and note the failing tests.
 4. Restore the original with `git restore src/Classes/Account.java` and repeat for the next mutant.

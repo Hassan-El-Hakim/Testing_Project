@@ -98,4 +98,11 @@ class MutationTest {
         assertFalse(acc.withdraw(-50));
         assertEquals(100, acc.getBalance(), DELTA);
     }
+
+    @Test
+    void TC12_withdrawalJustAboveBalance() {
+        Account acc = account("Verified");
+        assertFalse(acc.withdraw(100.01));
+        assertEquals(100, acc.getBalance(), DELTA);
+    }
 }
