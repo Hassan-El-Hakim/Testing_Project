@@ -1,108 +1,94 @@
 package Testing_Classes;
 
 import Classes.Account;
-
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Mutation testing suite for Account.deposit() and Account.withdraw().
- * All tests must pass on the original Account; a mutant is killed when at least one fails.
- */
-class MutationTest {
-
-    private static final double DELTA = 0.0001;
-
-    private Account account(String status) {
-        return new Account("ACC-1001", 100, status);
-    }
-
-    // ---------------- deposit ----------------
-
+public class Mutation_Testing {
     @Test
-    void TC01_validDeposit() {
-        Account acc = account("Verified");
+    void testDeposit() {
+        Account acc = new Account("ACC-1001", 100, "Verified");
         assertTrue(acc.deposit(50));
-        assertEquals(150, acc.getBalance(), DELTA);
+        assertEquals(150, acc.getBalance());
     }
 
     @Test
-    void TC02_zeroDeposit() {
-        Account acc = account("Verified");
+    void testDepositZero() {
+        Account acc = new Account("ACC-1001", 100, "Verified");
         assertFalse(acc.deposit(0));
-        assertEquals(100, acc.getBalance(), DELTA);
+        assertEquals(100, acc.getBalance());
     }
 
     @Test
-    void TC03_negativeDeposit() {
-        Account acc = account("Verified");
+    void testDepositNegative() {
+        Account acc = new Account("ACC-1001", 100, "Verified");
         assertFalse(acc.deposit(-50));
-        assertEquals(100, acc.getBalance(), DELTA);
+        assertEquals(100, acc.getBalance());
     }
 
     @Test
-    void TC04_depositToClosedAccount() {
-        Account acc = account("Closed");
+    void testDepositClosed() {
+        Account acc = new Account("ACC-1001", 100, "Closed");
         assertFalse(acc.deposit(50));
-        assertEquals(100, acc.getBalance(), DELTA);
+        assertEquals(100, acc.getBalance());
     }
 
-    // ---------------- withdraw ----------------
-
     @Test
-    void TC05_validWithdrawal() {
-        Account acc = account("Verified");
+    void testWithdraw() {
+        Account acc = new Account("ACC-1001", 100, "Verified");
         assertTrue(acc.withdraw(40));
-        assertEquals(60, acc.getBalance(), DELTA);
+        assertEquals(60, acc.getBalance());
     }
 
     @Test
-    void TC06_withdrawalGreaterThanBalance() {
-        Account acc = account("Verified");
+    void testWithdrawTooMuch() {
+        Account acc = new Account("ACC-1001", 100, "Verified");
         assertFalse(acc.withdraw(150));
-        assertEquals(100, acc.getBalance(), DELTA);
+        assertEquals(100, acc.getBalance());
     }
 
     @Test
-    void TC07_withdrawalEqualToBalance() {
-        Account acc = account("Verified");
+    void testWithdrawAll() {
+        Account acc = new Account("ACC-1001", 100, "Verified");
         assertTrue(acc.withdraw(100));
-        assertEquals(0, acc.getBalance(), DELTA);
+        assertEquals(0, acc.getBalance());
     }
 
     @Test
-    void TC08_withdrawalFromSuspendedAccount() {
-        Account acc = account("Suspended");
+    void testWithdrawSuspended() {
+        Account acc = new Account("ACC-1001", 100, "Suspended");
         assertFalse(acc.withdraw(50));
-        assertEquals(100, acc.getBalance(), DELTA);
+        assertEquals(100, acc.getBalance());
     }
 
     @Test
-    void TC09_withdrawalFromClosedAccount() {
-        Account acc = account("Closed");
+    void testWithdrawClosed() {
+        Account acc = new Account("ACC-1001", 100, "Closed");
         assertFalse(acc.withdraw(50));
-        assertEquals(100, acc.getBalance(), DELTA);
+        assertEquals(100, acc.getBalance());
     }
 
     @Test
-    void TC10_zeroWithdrawal() {
-        Account acc = account("Verified");
+    void testWithdrawZero() {
+        Account acc = new Account("ACC-1001", 100, "Verified");
         assertFalse(acc.withdraw(0));
-        assertEquals(100, acc.getBalance(), DELTA);
+        assertEquals(100, acc.getBalance());
     }
 
     @Test
-    void TC11_negativeWithdrawal() {
-        Account acc = account("Verified");
+    void testWithdrawNegative() {
+        Account acc = new Account("ACC-1001", 100, "Verified");
         assertFalse(acc.withdraw(-50));
-        assertEquals(100, acc.getBalance(), DELTA);
+        assertEquals(100, acc.getBalance());
     }
 
     @Test
-    void TC12_withdrawalJustAboveBalance() {
-        Account acc = account("Verified");
+    void testWithdrawJustOver() {
+        Account acc = new Account("ACC-1001", 100, "Verified");
         assertFalse(acc.withdraw(100.01));
-        assertEquals(100, acc.getBalance(), DELTA);
+        assertEquals(100, acc.getBalance());
     }
 }

@@ -8,20 +8,20 @@
 
 Every account starts with a balance of 100.
 
-| ID | Precondition (status) | Input | Expected result | Expected balance | Actual result | Actual balance | Pass/Fail |
-|---|---|---|---|---|---|---|---|
-| TC01 | Verified | deposit(50) | true | 150 | true | 150 | Pass |
-| TC02 | Verified | deposit(0) | false | 100 | false | 100 | Pass |
-| TC03 | Verified | deposit(-50) | false | 100 | false | 100 | Pass |
-| TC04 | Closed | deposit(50) | false | 100 | false | 100 | Pass |
-| TC05 | Verified | withdraw(40) | true | 60 | true | 60 | Pass |
-| TC06 | Verified | withdraw(150) | false | 100 | false | 100 | Pass |
-| TC07 | Verified | withdraw(100) | true | 0 | true | 0 | Pass |
-| TC08 | Suspended | withdraw(50) | false | 100 | false | 100 | Pass |
-| TC09 | Closed | withdraw(50) | false | 100 | false | 100 | Pass |
-| TC10 | Verified | withdraw(0) | false | 100 | false | 100 | Pass |
-| TC11 | Verified | withdraw(-50) | false | 100 | false | 100 | Pass |
-| TC12 | Verified | withdraw(100.01) | false | 100 | false | 100 | Pass |
+| ID | Test method | Precondition (status) | Input | Expected result | Expected balance | Actual result | Actual balance | Pass/Fail |
+|---|---|---|---|---|---|---|---|---|
+| TC01 | `testDeposit` | Verified | deposit(50) | true | 150 | true | 150 | Pass |
+| TC02 | `testDepositZero` | Verified | deposit(0) | false | 100 | false | 100 | Pass |
+| TC03 | `testDepositNegative` | Verified | deposit(-50) | false | 100 | false | 100 | Pass |
+| TC04 | `testDepositClosed` | Closed | deposit(50) | false | 100 | false | 100 | Pass |
+| TC05 | `testWithdraw` | Verified | withdraw(40) | true | 60 | true | 60 | Pass |
+| TC06 | `testWithdrawTooMuch` | Verified | withdraw(150) | false | 100 | false | 100 | Pass |
+| TC07 | `testWithdrawAll` | Verified | withdraw(100) | true | 0 | true | 0 | Pass |
+| TC08 | `testWithdrawSuspended` | Suspended | withdraw(50) | false | 100 | false | 100 | Pass |
+| TC09 | `testWithdrawClosed` | Closed | withdraw(50) | false | 100 | false | 100 | Pass |
+| TC10 | `testWithdrawZero` | Verified | withdraw(0) | false | 100 | false | 100 | Pass |
+| TC11 | `testWithdrawNegative` | Verified | withdraw(-50) | false | 100 | false | 100 | Pass |
+| TC12 | `testWithdrawJustOver` | Verified | withdraw(100.01) | false | 100 | false | 100 | Pass |
 
 ## Task 2: Mutants
 
@@ -67,7 +67,7 @@ This score covers these 8 mutants only; it does not prove the code has no defect
 
 ## Repeating a mutant run
 
-1. Run `MutationTest` on the original code; all 12 tests pass.
+1. Run `Mutation_Testing` on the original code; all 12 tests pass.
 2. Replace the contents of `src/Classes/Account.java` with `mutants/M1/Account.java`.
-3. Run `MutationTest` again and note the failing tests.
+3. Run `Mutation_Testing` again and note the failing tests.
 4. Restore the original with `git restore src/Classes/Account.java` and repeat for the next mutant.
