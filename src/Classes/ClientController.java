@@ -73,7 +73,18 @@ public class ClientController {
         return handleTransfer(sourceAccNo, targetAccNo, amount);
     }
 
+    // Only approves or rejects the loan, it does not add money
     public String handleLoanRequest(String accountNumber, double amount, int creditScore) {
-        throw new UnsupportedOperationException("Not written yet");
+        Account account = accountService.findAccount(accountNumber);
+        if (account == null || amount <= 0) {
+            return "Loan failed: Invalid account or amount";
+        }
+        if (!creditScoreCheck.check(creditScore, amount, account.getStatus())) {
+            if (creditScoreCheck.getMessage().isEmpty()) {
+                return "Loan failed: Account is not verified";
+            }
+            return creditScoreCheck.getMessage();
+        }
+        return "Loan approved";
     }
 }
