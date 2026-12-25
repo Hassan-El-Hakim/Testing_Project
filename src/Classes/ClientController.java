@@ -72,4 +72,8 @@ public class ClientController {
         }
         return handleTransfer(sourceAccNo, targetAccNo, amount);
     }
+
+    public String handleLoanRequest(String accountNumber, double amount, int creditScore) {
+        throw new UnsupportedOperationException("Not written yet");
+    }
 }

@@ -87,4 +87,35 @@ public class TDD_Integration_Testing {
         assertEquals("Withdrawal failed: Account is not verified", controller.handleWithdrawal("ACC-1001", 100, 700));
         assertEquals(1000, source.getBalance());
     }
+
+    // CS21
+    @Test
+    void testLoanGoodScore() {
+        assertEquals("Loan approved", controller.handleLoanRequest("ACC-1001", 800, 700));
+    }
+
+    // CS22
+    @Test
+    void testLoanLowScore() {
+        assertEquals(DENIED, controller.handleLoanRequest("ACC-1001", 800, 599));
+    }
+
+    // CS23
+    @Test
+    void testLoanBadScore() {
+        assertThrows(IllegalArgumentException.class, () -> controller.handleLoanRequest("ACC-1001", 800, 851));
+    }
+
+    // CS24
+    @Test
+    void testLoanSuspended() {
+        source.setStatus("Suspended");
+        assertEquals("Loan failed: Account is not verified", controller.handleLoanRequest("ACC-1001", 800, 700));
+    }
+
+    // CS25
+    @Test
+    void testLoanZeroAmount() {
+        assertEquals("Loan failed: Invalid account or amount", controller.handleLoanRequest("ACC-1001", 0, 700));
+    }
 }
