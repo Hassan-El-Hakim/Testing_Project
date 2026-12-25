@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="card wide">
+    <h1>Admin - Account Management</h1>
+    <table id="accountTable">
+        <thead>
+        <tr><th>Account Number</th><th>Owner Name</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="accountBody"></tbody>
+    </table>
+    <div id="adminMsg" class="error" role="status"></div>
+    <button type="button" id="resetBtn">Reset demo data</button>
+    <button type="button" id="logoutBtn">Logout</button>
+</div>
+
+<div class="card wide">
+    <h2>Activity / Audit Log</h2>
+    <ul id="auditLog"></ul>
+</div>
+
+<script src="store.js"></script>
+<script>
+    const $ = id => document.getElementById(id);
+    const session = getSession();
+    const authorised = !!session && session.role === "Administrator";
+    if (!authorised) window.location.replace("login.html");
+
+    const ACTIONS = [
+        { key: "verify",  label: "Verify" },
+        { key: "suspend", label: "Suspend" },
+        { key: "close",   label: "Close" },
+        { key: "appeal",  label: "Appeal" }
+    ];
+
+    function render() {
+        const body = $("accountBody");
+        body.innerHTML = "";
+        getAccounts().forEach(acc => {
+            const tr = document.createElement("tr");
+            tr.id = "row-" + acc.id;
+
+            tr.innerHTML =
+                "<td>" + acc.id + "</td>" +
+                "<td>" + acc.name + "</td>" +
+                '<td><span id="status-' + acc.id + '" class="status status-' + acc.status.toLowerCase() + '">' + acc.status + "</span></td>";
+
+            const td = document.createElement("td");
+            ACTIONS.forEach(a => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.id = a.key + "-" + acc.id;
+                btn.textContent = a.label;
+                // UI blocks illegal transitions (button disabled)
+                btn.disabled = !TRANSITIONS[acc.status][a.key];
+                btn.addEventListener("click", () => doAction(acc.id, a.key));
+                td.appendChild(btn);
+            });
+            tr.appendChild(td);
+            body.appendChild(tr);
+        });
+
+        const log = $("auditLog");
+        log.innerHTML = "";
+        getLog().forEach(line => {
+            const li = document.createElement("li");
+            li.textContent = line;
+            log.appendChild(li);
+        });
+    }
+
+    // Global on purpose: tests can call doAction(...) to try an illegal
+    // transition even though the button is disabled.
+    function doAction(id, action) {
+        const result = applyTransition(id, action);
+        $("adminMsg").textContent = result.message;
+        render();
+        return result.ok;
+    }
+
+    if (authorised) {
+        $("resetBtn").addEventListener("click", () => {
+            resetData();
+            $("adminMsg").textContent = "Demo data reset.";
+            render();
+        });
+        $("logoutBtn").addEventListener("click", logout);
+        render();
+    }
+</script>
+</body>
+</html>

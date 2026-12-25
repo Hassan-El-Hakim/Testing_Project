@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Client Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="card">
+    <h1>Client Dashboard</h1>
+    <div id="summary">
+        <p><b>Client Name:</b> <span id="clientName"></span></p>
+        <p><b>Account Number:</b> <span id="accountNumber"></span></p>
+        <p><b>Current Balance:</b> <span id="balance"></span>
+            <button type="button" id="toggleBalanceBtn">Show balance</button></p>
+        <p><b>Account Status:</b> <span id="statusLabel" class="status"></span></p>
+    </div>
+    <button type="button" id="logoutBtn">Logout</button>
+</div>
+
+<div class="card">
+    <h2>Transactions</h2>
+    <label for="amount">Amount</label>
+    <input type="text" id="amount" autocomplete="off">
+    <div id="amountError" class="error"></div>
+
+    <label for="targetAcc">Target account (for transfers)</label>
+    <input type="text" id="targetAcc" placeholder="ACC-1002" autocomplete="off">
+    <div id="targetError" class="error"></div>
+
+    <button type="button" id="depositBtn">Deposit</button>
+    <button type="button" id="withdrawBtn">Withdraw</button>
+    <button type="button" id="transferBtn">Transfer</button>
+
+    <div id="toast" role="status"></div>
+</div>
+
+<script src="store.js"></script>
+<script>
+    const $ = id => document.getElementById(id);
+    const session = getSession();
+    const authorised = !!session && session.role === "Client";
+    if (!authorised) window.location.replace("login.html");
+
+    const TRANSFER_LIMIT = 1000.0;
+    const TRANSFER_FAIL = "Transfer failed: Check status, balance, or transfer limit ($1,000.00)";
+    const MASK = "\u2022\u2022\u2022\u2022\u2022\u2022";   // ******
+    let balanceVisible = false;                            // balance is hidden until the client clicks "Show balance"
+
+    // Transactions are allowed only for a Verified account.
+    // Suspended = view-only, Unverified / Closed = nothing.
+    function allowed(status) { return status === "Verified"; }
+
+    // The balance can be revealed only for Verified and Suspended accounts.
+    function canViewBalance(status) { return status === "Verified" || status === "Suspended"; }
+
+    // Daily transfer allowance: the total of today's successful outgoing transfers of this account
+    function today() { return new Date().toLocaleDateString("en-CA"); }           // YYYY-MM-DD, local date
+    function dailyUsed(acc) { return (acc.daily && acc.daily.date === today()) ? acc.daily.total : 0; }
+
+    function money(n) { return "$" + n.toFixed(2); }
+    function round2(n) { return Math.round(n * 100) / 100; }
+
+    function render() {
+        const acc = findAccount(session.id);
+        if (!acc) { logout(); return; }
+        const canView = canViewBalance(acc.status);
+        if (!canView) balanceVisible = false;
+
+        $("clientName").textContent = acc.name;
+        $("accountNumber").textContent = acc.id;
+        $("balance").textContent = !canView ? "Unavailable" : (balanceVisible ? money(acc.balance) : MASK);
+        $("statusLabel").textContent = acc.status;
+        $("statusLabel").className = "status status-" + acc.status.toLowerCase();
+
+        $("toggleBalanceBtn").textContent = balanceVisible ? "Hide balance" : "Show balance";
+        $("toggleBalanceBtn").disabled = !canView;
+        $("depositBtn").disabled  = !allowed(acc.status);
+        $("withdrawBtn").disabled = !allowed(acc.status);
+        $("transferBtn").disabled = !allowed(acc.status);
+    }
+
+    function showToast(msg, kind) {
+        $("toast").textContent = msg;
+        $("toast").className = kind;
+    }
+    function clearMessages() {
+        $("amountError").textContent = "";
+        $("targetError").textContent = "";
+        $("toast").className = "";
+        $("toast").textContent = "";
+    }
+
+    // Returns an error message or null
+    function validateAmount(raw) {
+        if (raw === "") return "Amount cannot be blank.";
+        if (!/^-?\d+(\.\d+)?$/.test(raw)) return "Amount must be a number.";
+        if (parseFloat(raw) <= 0) return "Amount must be greater than zero.";
+        if (!/^\d+(\.\d{1,2})?$/.test(raw)) return "Amount can have at most 2 decimal places.";
+        return null;
+    }
+
+    function perform(type) {
+        clearMessages();
+        const list = getAccounts();                       // always read fresh data
+        const acc = list.find(a => a.id === session.id);
+
+        // Guard: even if a disabled button is bypassed, the action must fail
+        if (!allowed(acc.status)) {
+            showToast("Action not allowed: account is " + acc.status + ".", "error");
+            render();
+            return;
+        }
+
+        const raw = $("amount").value.trim();
+        const err = validateAmount(raw);
+        if (err) { $("amountError").textContent = err; return; }
+        const amt = round2(parseFloat(raw));
+
+        if (type === "deposit") {
+            acc.balance = round2(acc.balance + amt);
+            saveAccounts(list);
+            render();
+            showToast("Deposit successful: " + money(amt) + " added.", "success");
+
+        } else if (type === "withdraw") {
+            if (amt > acc.balance) { showToast("Insufficient balance.", "error"); return; }
+            acc.balance = round2(acc.balance - amt);
+            saveAccounts(list);
+            render();
+            showToast("Withdrawal successful: " + money(amt) + " withdrawn.", "success");
+
+        } else if (type === "transfer") {
+            const target = $("targetAcc").value.trim();
+            if (target === "") { $("targetError").textContent = "Target account cannot be blank."; return; }
+            if (!ID_PATTERN.test(target)) { $("targetError").textContent = "Invalid format. Expected format: ACC-XXXX."; return; }
+            const dest = list.find(a => a.id === target);
+            if (!dest || dest.id === acc.id || dest.status === "Closed") {
+                $("targetError").textContent = "Target account not found or not available.";
+                return;
+            }
+            const used = dailyUsed(acc);
+            // limit: $1,000 per transaction AND $1,000 per day in total
+            if (amt > acc.balance || amt > TRANSFER_LIMIT || round2(used + amt) > TRANSFER_LIMIT) { showToast(TRANSFER_FAIL, "error"); return; }
+            acc.balance = round2(acc.balance - amt);
+            dest.balance = round2(dest.balance + amt);
+            acc.daily = { date: today(), total: round2(used + amt) };
+            saveAccounts(list);
+            render();
+            showToast("Transfer successful: " + money(amt) + " sent to " + dest.id + ".", "success");
+        }
+    }
+
+    if (authorised) {
+        $("depositBtn").addEventListener("click",  () => perform("deposit"));
+        $("withdrawBtn").addEventListener("click", () => perform("withdraw"));
+        $("transferBtn").addEventListener("click", () => perform("transfer"));
+        $("toggleBalanceBtn").addEventListener("click", () => { balanceVisible = !balanceVisible; render(); });
+        $("logoutBtn").addEventListener("click", logout);
+
+        // Real-time refresh: if the admin changes this account in another tab, update at once
+        window.addEventListener("storage", render);
+        setInterval(render, 1000);
+        render();
+    }
+</script>
+</body>
+</html>

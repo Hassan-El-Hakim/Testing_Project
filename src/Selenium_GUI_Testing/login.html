@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="card">
+    <h1>Smart Banking - Login</h1>
+    <form id="loginForm" novalidate>
+        <label for="clientId">Client ID</label>
+        <!-- no maxlength on purpose: we want to be able to TEST a too-long value -->
+        <input type="text" id="clientId" placeholder="ACC-1001" autocomplete="off">
+
+        <label for="password">Password / PIN</label>
+        <input type="password" id="password" autocomplete="off">
+
+        <label>Role</label>
+        <div class="radios">
+            <label><input type="radio" name="role" id="roleClient" value="Client"> Client</label>
+            <label><input type="radio" name="role" id="roleAdmin" value="Administrator"> Administrator</label>
+        </div>
+
+        <button type="submit" id="loginBtn">Login</button>
+        <div id="error" class="error" role="alert"></div>
+    </form>
+</div>
+
+<script src="store.js"></script>
+<script>
+    const $ = id => document.getElementById(id);
+    const INVALID_CREDENTIALS = "Invalid credentials. Check your Client ID, password and role.";
+
+    // Step 1: format rules. Returns the FIRST error message, or null if all pass.
+    // Order of checks: Client ID -> Password -> Role
+    function validate() {
+        const id = $("clientId").value;
+        const pw = $("password").value;
+        const role = document.querySelector("input[name=role]:checked");
+
+        if (id === "") return "Client ID cannot be blank.";
+        if (!ID_PATTERN.test(id)) return "Invalid format. Expected format: ACC-XXXX.";
+        if (pw.length < 4) return "Password must be at least 4 characters long.";
+        if (pw.length > 8) return "Password cannot exceed 8 characters.";
+        if (!/^[A-Za-z0-9]+$/.test(pw)) return "Password must contain alphanumeric characters only.";
+        if (!role) return "Please select a user role.";
+        return null;
+    }
+
+    $("loginForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        $("error").textContent = "";
+
+        const err = validate();
+        if (err) { $("error").textContent = err; return; }
+
+        // Step 2: all formats are valid -> look the user up in the user database
+        const id = $("clientId").value;
+        const pw = $("password").value;
+        const role = document.querySelector("input[name=role]:checked").value;
+        if (!checkCredentials(id, pw, role)) { $("error").textContent = INVALID_CREDENTIALS; return; }
+
+        // Step 3: role routing
+        setSession(id, role);
+        window.location.href = (role === "Client") ? "dashboard.html" : "admin.html";
+    });
+</script>
+</body>
+</html>

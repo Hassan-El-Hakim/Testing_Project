@@ -1,0 +1,21 @@
+body { font-family: Arial, sans-serif; background: #f2f4f8; margin: 0; padding: 24px; }
+.card { background: #fff; max-width: 520px; margin: 0 auto 16px; padding: 20px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.wide { max-width: 800px; }
+h1, h2 { margin-top: 0; }
+label { display: block; margin: 12px 0 4px; font-weight: bold; }
+input[type=text], input[type=password] { width: 100%; padding: 8px; box-sizing: border-box; }
+.radios label { display: inline; font-weight: normal; margin-right: 16px; }
+button { padding: 8px 14px; margin: 6px 6px 0 0; cursor: pointer; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+.error { color: #c0392b; min-height: 18px; font-size: 14px; margin-top: 6px; }
+.status { display: inline-block; padding: 3px 12px; border-radius: 12px; color: #fff; font-weight: bold; }
+.status-verified { background: #27ae60; }
+.status-suspended { background: #e67e22; }
+.status-closed { background: #c0392b; }
+.status-unverified { background: #7f8c8d; }
+#toast { margin-top: 12px; padding: 10px; border-radius: 4px; display: none; }
+#toast.success { display: block; background: #d4efdf; color: #1e8449; }
+#toast.error { display: block; background: #f5b7b1; color: #922b21; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
+#auditLog { max-height: 180px; overflow-y: auto; font-size: 13px; padding-left: 18px; }
