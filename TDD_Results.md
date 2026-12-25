@@ -50,3 +50,20 @@ The account starts with 1000.
 | CS18 | testTransferBadScore | transfer 100 | 299 | Verified | IllegalArgumentException | 1000 |
 | CS19 | testTransferSuspended | transfer 100 | 700 | Suspended | failed, not verified | 1000 |
 | CS20 | testWithdrawUnverified | withdraw 100 | 700 | Unverified | failed, not verified | 1000 |
+
+## Loan requests
+
+`handleLoanRequest` is a new method in `ClientController`. It only approves or rejects the loan, it does not add money.
+
+| Step | What was done | Result |
+|---|---|---|
+| Red | 5 loan tests written, the method is only a stub | 5 failed, 8 old tests passed |
+| Green | The method calls `CreditScoreCheck` | 0 failed, 13 passed |
+
+| ID | Test | Amount | Score | Status | Expected |
+|---|---|---|---|---|---|
+| CS21 | testLoanGoodScore | 800 | 700 | Verified | approved |
+| CS22 | testLoanLowScore | 800 | 599 | Verified | denied message |
+| CS23 | testLoanBadScore | 800 | 851 | Verified | IllegalArgumentException |
+| CS24 | testLoanSuspended | 800 | 700 | Suspended | failed, not verified |
+| CS25 | testLoanZeroAmount | 0 | 700 | Verified | failed, invalid amount |
