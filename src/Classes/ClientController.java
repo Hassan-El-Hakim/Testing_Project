@@ -9,6 +9,7 @@ import java.util.List;
 public class ClientController {
     private AccountService accountService;
     private double dailyTransferLimit = 1000.0; // Defined limit rule
+    private CreditScoreCheck creditScoreCheck = new CreditScoreCheck();
 
     public ClientController(AccountService accountService) {
         this.accountService = accountService;
@@ -48,11 +49,27 @@ public class ClientController {
         }
     }
 
+    // Same as handleWithdrawal, but the credit score is checked first
     public String handleWithdrawal(String accountNumber, double amount, int creditScore) {
-        throw new UnsupportedOperationException("Not written yet");
+        Account account = accountService.findAccount(accountNumber);
+        if (account != null && !creditScoreCheck.check(creditScore, amount, account.getStatus())) {
+            if (creditScoreCheck.getMessage().isEmpty()) {
+                return "Withdrawal failed: Account is not verified";
+            }
+            return creditScoreCheck.getMessage();
+        }
+        return handleWithdrawal(accountNumber, amount);
     }
 
+    // Same as handleTransfer, but the credit score is checked first
     public String handleTransfer(String sourceAccNo, String targetAccNo, double amount, int creditScore) {
-        throw new UnsupportedOperationException("Not written yet");
+        Account source = accountService.findAccount(sourceAccNo);
+        if (source != null && !creditScoreCheck.check(creditScore, amount, source.getStatus())) {
+            if (creditScoreCheck.getMessage().isEmpty()) {
+                return "Transfer failed: Account is not verified";
+            }
+            return creditScoreCheck.getMessage();
+        }
+        return handleTransfer(sourceAccNo, targetAccNo, amount);
     }
 }
