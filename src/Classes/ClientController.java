@@ -47,4 +47,12 @@ public class ClientController {
             return "Transfer failed: Check status, balance, or transfer limit ($" + dailyTransferLimit + ")";
         }
     }
+
+    public String handleWithdrawal(String accountNumber, double amount, int creditScore) {
+        throw new UnsupportedOperationException("Not written yet");
+    }
+
+    public String handleTransfer(String sourceAccNo, String targetAccNo, double amount, int creditScore) {
+        throw new UnsupportedOperationException("Not written yet");
+    }
 }
