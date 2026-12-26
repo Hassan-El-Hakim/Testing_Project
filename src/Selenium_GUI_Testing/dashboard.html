@@ -11,8 +11,7 @@
     <div id="summary">
         <p><b>Client Name:</b> <span id="clientName"></span></p>
         <p><b>Account Number:</b> <span id="accountNumber"></span></p>
-        <p><b>Current Balance:</b> <span id="balance"></span>
-            <button type="button" id="toggleBalanceBtn">Show balance</button></p>
+        <p><b>Current Balance:</b> <span id="balance"></span></p>
         <p><b>Account Status:</b> <span id="statusLabel" class="status"></span></p>
     </div>
     <button type="button" id="logoutBtn">Logout</button>
@@ -44,15 +43,12 @@
 
     const TRANSFER_LIMIT = 1000.0;
     const TRANSFER_FAIL = "Transfer failed: Check status, balance, or transfer limit ($1,000.00)";
-    const MASK = "\u2022\u2022\u2022\u2022\u2022\u2022";   // ******
-    let balanceVisible = false;                            // balance is hidden until the client clicks "Show balance"
 
-    // Transactions are allowed only for a Verified account.
-    // Suspended = view-only, Unverified / Closed = nothing.
-    function allowed(status) { return status === "Verified"; }
-
-    // The balance can be revealed only for Verified and Suspended accounts.
-    function canViewBalance(status) { return status === "Verified" || status === "Suspended"; }
+    // Verified: all transactions. Suspended: deposit only (withdraw and transfer are locked).
+    // Unverified / Closed: none.
+    function allowed(type, status) {
+        return status === "Verified" || (status === "Suspended" && type === "deposit");
+    }
 
     // Daily transfer allowance: the total of today's successful outgoing transfers of this account
     function today() { return new Date().toLocaleDateString("en-CA"); }           // YYYY-MM-DD, local date
@@ -64,20 +60,16 @@
     function render() {
         const acc = findAccount(session.id);
         if (!acc) { logout(); return; }
-        const canView = canViewBalance(acc.status);
-        if (!canView) balanceVisible = false;
 
         $("clientName").textContent = acc.name;
         $("accountNumber").textContent = acc.id;
-        $("balance").textContent = !canView ? "Unavailable" : (balanceVisible ? money(acc.balance) : MASK);
+        $("balance").textContent = money(acc.balance);
         $("statusLabel").textContent = acc.status;
         $("statusLabel").className = "status status-" + acc.status.toLowerCase();
 
-        $("toggleBalanceBtn").textContent = balanceVisible ? "Hide balance" : "Show balance";
-        $("toggleBalanceBtn").disabled = !canView;
-        $("depositBtn").disabled  = !allowed(acc.status);
-        $("withdrawBtn").disabled = !allowed(acc.status);
-        $("transferBtn").disabled = !allowed(acc.status);
+        $("depositBtn").disabled = !allowed("deposit", acc.status);
+        $("withdrawBtn").disabled = !allowed("withdraw", acc.status);
+        $("transferBtn").disabled = !allowed("transfer", acc.status);
     }
 
     function showToast(msg, kind) {
@@ -106,7 +98,7 @@
         const acc = list.find(a => a.id === session.id);
 
         // Guard: even if a disabled button is bypassed, the action must fail
-        if (!allowed(acc.status)) {
+        if (!allowed(type, acc.status)) {
             showToast("Action not allowed: account is " + acc.status + ".", "error");
             render();
             return;
@@ -135,7 +127,7 @@
             if (target === "") { $("targetError").textContent = "Target account cannot be blank."; return; }
             if (!ID_PATTERN.test(target)) { $("targetError").textContent = "Invalid format. Expected format: ACC-XXXX."; return; }
             const dest = list.find(a => a.id === target);
-            if (!dest || dest.id === acc.id || dest.status === "Closed") {
+            if (!dest || dest.id === acc.id) {
                 $("targetError").textContent = "Target account not found or not available.";
                 return;
             }
@@ -155,7 +147,6 @@
         $("depositBtn").addEventListener("click",  () => perform("deposit"));
         $("withdrawBtn").addEventListener("click", () => perform("withdraw"));
         $("transferBtn").addEventListener("click", () => perform("transfer"));
-        $("toggleBalanceBtn").addEventListener("click", () => { balanceVisible = !balanceVisible; render(); });
         $("logoutBtn").addEventListener("click", logout);
 
         // Real-time refresh: if the admin changes this account in another tab, update at once

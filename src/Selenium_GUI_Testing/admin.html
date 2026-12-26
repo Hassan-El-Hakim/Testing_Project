@@ -74,8 +74,7 @@
         });
     }
 
-    // Global on purpose: tests can call doAction(...) to try an illegal
-    // transition even though the button is disabled.
+    // Runs the admin action behind a button, then redraws the table and log.
     function doAction(id, action) {
         const result = applyTransition(id, action);
         $("adminMsg").textContent = result.message;

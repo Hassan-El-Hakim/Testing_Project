@@ -3,11 +3,18 @@
 Code: `src/Classes/CreditScoreCheck.java`
 Tests: `src/Testing_Classes/TDD_Testing.java`
 
-| Step | What was done | Result |
-|---|---|---|
-| Red | Tests written, `check()` is only a stub that throws an exception | 12 failed, 0 passed |
-| Green | One `if` written for each rule | 0 failed, 12 passed |
-| Refactor | Numbers moved into constants | 0 failed, 12 passed |
+The class was built in iterations. All of them are in `CreditScoreCheck.java`, the old ones are commented out.
+
+| Iteration | What was done | Tests chosen | Result |
+|---|---|---|---|
+| 1 | Empty class | all | the tests do not compile |
+| 2 | Stub, only the method name | all | 0 passed, 12 failed |
+| 3 | Status rule | CS08 to CS11 | 4 passed, 8 failed |
+| 4 | Score range rule | CS06, CS07 | 6 passed, 6 failed |
+| 5 | Low score with a high amount | CS03 | 7 passed, 5 failed |
+| 6 | Approve everything else | CS01, CS02, CS04, CS05 | 11 passed, 1 failed |
+| 7 | Clear the old message | CS12 | 12 passed |
+| 8 | Refactoring, the numbers have names | all | 12 passed |
 
 ## Test cases
 
